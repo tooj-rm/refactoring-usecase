@@ -1,43 +1,64 @@
 import com.example.prayertimes.PrayTimeCalculator
 import org.junit.jupiter.api.Assertions
-import org.junit.jupiter.api.Test
-import java.time.LocalDate
-import java.time.ZoneOffset
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.converter.ConvertWith
+import org.junit.jupiter.params.converter.SimpleArgumentConverter
+import org.junit.jupiter.params.provider.CsvFileSource
+import java.text.SimpleDateFormat
 import java.util.*
-import kotlin.arrayOf
 
 class PrayTimeTest {
-    @Test
-    fun `given some input, check times are correct`() {
+    @ParameterizedTest
+    @CsvFileSource(resources = ["/prayerTimeCases.csv"], numLinesToSkip = 1)
+    fun `given some input, check times are correct`(
+        timeFormat: Int,
+        @ConvertWith(DateConverter::class) date: Date,
+        calculationMethod: Int,
+        asrJuristic: Int,
+        adjustHighLats: Int,
+        lat: Double,
+        lng: Double,
+        timeZone: Double,
+        @ConvertWith(ArrayConverter::class) expected: Array<String>
+    ) {
         val prayerTime = PrayTimeCalculator().apply {
-            timeFormat = 1
-            calcMethod = 0
-            asrJuristic = 0
-            adjustHighLats = 3
+            calcMethod = calculationMethod
+            this.timeFormat = timeFormat
+            this.asrJuristic = asrJuristic
+            this.adjustHighLats = adjustHighLats
+            tune(intArrayOf(0, 0, 0, 0, 0, 0, 0))
         }
 
-        val result = prayerTime.getPrayerTimes(
-            calendarFor(31, 7),
-            -37.823689,
-            145.121597,
-            10.0
-        )
-
-        Assertions.assertArrayEquals(
-            arrayOf("06:01 am", "07:21 am", "12:26 pm", "03:11 pm", "05:31 pm", "05:49 pm", "06:41 pm"),
-            result.toArray()
-        )
-    }
-
-    private fun getUnixTimestamp(day: Int, month: Int): Long {
-        val localDate = LocalDate.of(LocalDate.now().year, month, day)
-        return localDate.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli()
-    }
-
-    private fun calendarFor(day: Int, month: Int): Calendar {
         val calendar = Calendar.getInstance().apply {
-            time = Date(getUnixTimestamp(day, month))
+            time = date
         }
-        return calendar
+
+        val result = prayerTime.getPrayerTimes(calendar, lat, lng, timeZone)
+
+        result.assertEquals(expected)
+    }
+}
+
+fun List<String>.assertEquals(expected: Array<String>) = Assertions.assertArrayEquals(expected, this.toTypedArray())
+
+class ArrayConverter() : SimpleArgumentConverter() {
+    override fun convert(source: Any?, targetType: Class<*>?): Any? {
+        if (source is String) {
+            return source.split(",").map { it.trim() }.toTypedArray()
+        }
+
+        throw IllegalArgumentException("Cannot convert $source to Array")
+    }
+
+}
+
+class DateConverter() : SimpleArgumentConverter() {
+    override fun convert(source: Any?, targetType: Class<*>?): Any? {
+        if (source is String) {
+            val format = SimpleDateFormat("MM/dd")
+            return format.parse(source)
+        }
+
+        throw IllegalArgumentException("Cannot convert $source to Date")
     }
 }
