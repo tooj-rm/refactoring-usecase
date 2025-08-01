@@ -6,7 +6,7 @@ import java.text.SimpleDateFormat
 class ArrayConverter() : SimpleArgumentConverter() {
     override fun convert(source: Any?, targetType: Class<*>?): Any? {
         if (source is String) {
-            return source.split(",").map { it.trim() }.toTypedArray()
+            return source.split(",").map { it.trim() }.toList()
         }
 
         throw IllegalArgumentException("Cannot convert $source to Array")

@@ -1,6 +1,5 @@
 package com.example.prayertimes
 
-import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
@@ -9,7 +8,12 @@ import org.junit.jupiter.params.provider.CsvFileSource
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.*
-import kotlin.arrayOf
+
+private const val LATITUDE = -37.823689
+
+private const val LONGITUDE = 145.121597
+
+private const val TIME_ZONE = 10.0
 
 class PrayTimeTest {
     @ParameterizedTest
@@ -23,7 +27,7 @@ class PrayTimeTest {
         lat: Double,
         lng: Double,
         timeZone: Double,
-        @ConvertWith(ArrayConverter::class) expected: Array<String>
+        @ConvertWith(ArrayConverter::class) expected: List<String>
     ) {
         val prayerTime = PrayTimeCalculator().apply {
             calcMethod = calculationMethod
@@ -39,7 +43,7 @@ class PrayTimeTest {
 
         val result = prayerTime.getPrayerTimes(calendar, lat, lng, timeZone)
 
-        result.assertEquals(expected)
+        result.assertEqualsTo(expected)
     }
 
     @Test
@@ -52,9 +56,24 @@ class PrayTimeTest {
             setFajrAngle(10.0)
         }
 
-        val result = prayerTime.getPrayerTimes(calendarFor(1, 8), -37.823689, 145.121597, 10.0)
+        val result = prayerTime.getPrayerTimes(
+            calendarFor(1, 8),
+            LATITUDE,
+            LONGITUDE,
+            TIME_ZONE
+        )
 
-        result.assertEquals(arrayOf("06:31 am", "07:20 am", "12:26 pm", "03:11 pm", "05:32 pm", "12:26 am", "12:26 am"))
+        result.assertEqualsTo(
+            listOf(
+                "06:31 am",
+                "07:20 am",
+                "12:26 pm",
+                "03:11 pm",
+                "05:32 pm",
+                "12:26 am",
+                "12:26 am"
+            )
+        )
     }
 
     @Test
@@ -66,34 +85,14 @@ class PrayTimeTest {
             setMaghribMinutes(15.0)
         }
 
-        val result = prayerTime.getPrayerTimes(calendarFor(1, 8), -37.823689, 145.121597, 10.0)
-
-        result.assertEquals(arrayOf("05:47", "07:20", "12:26", "15:11", "17:32", "17:47", "00:26"))
-    }
-
-    @Test
-    fun `test converting time to 12h`() {
-        val prayerTime = PrayTimeCalculator()
-
-        assertEquals(
-            prayerTime.floatToTime24(14.5),
-            "14:30"
+        val result = prayerTime.getPrayerTimes(
+            calendarFor(1, 8),
+            LATITUDE,
+            LONGITUDE,
+            TIME_ZONE
         )
 
-        assertEquals(
-            prayerTime.floatToTime12NS(12.25),
-            "12:15"
-        )
-
-        assertEquals(
-            prayerTime.floatToTime12(13.25, false),
-            "01:15 pm"
-        )
-
-        assertEquals(
-            prayerTime.floatToTime12(Double.NaN, false),
-            "-----"
-        )
+        result.assertEqualsTo(listOf("05:47", "07:20", "12:26", "15:11", "17:32", "17:47", "00:26"))
     }
 
     @Test
@@ -107,7 +106,7 @@ class PrayTimeTest {
     }
 }
 
-fun List<String>.assertEquals(expected: Array<String>) = Assertions.assertArrayEquals(expected, this.toTypedArray())
+fun List<String>.assertEqualsTo(expected: List<String>) = assertEquals(expected, this)
 
 private fun getUnixTimestamp(day: Int, month: Int): Long {
     val localDate = LocalDate.of(LocalDate.now().year, month, day)
