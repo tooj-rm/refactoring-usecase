@@ -1,10 +1,9 @@
-import com.example.prayertimes.PrayTimeCalculator
+package com.example.prayertimes
+
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.converter.ConvertWith
-import org.junit.jupiter.params.converter.SimpleArgumentConverter
 import org.junit.jupiter.params.provider.CsvFileSource
-import java.text.SimpleDateFormat
 import java.util.*
 
 class PrayTimeTest {
@@ -41,24 +40,3 @@ class PrayTimeTest {
 
 fun List<String>.assertEquals(expected: Array<String>) = Assertions.assertArrayEquals(expected, this.toTypedArray())
 
-class ArrayConverter() : SimpleArgumentConverter() {
-    override fun convert(source: Any?, targetType: Class<*>?): Any? {
-        if (source is String) {
-            return source.split(",").map { it.trim() }.toTypedArray()
-        }
-
-        throw IllegalArgumentException("Cannot convert $source to Array")
-    }
-
-}
-
-class DateConverter() : SimpleArgumentConverter() {
-    override fun convert(source: Any?, targetType: Class<*>?): Any? {
-        if (source is String) {
-            val format = SimpleDateFormat("MM/dd")
-            return format.parse(source)
-        }
-
-        throw IllegalArgumentException("Cannot convert $source to Date")
-    }
-}
