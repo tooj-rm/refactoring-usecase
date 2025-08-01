@@ -26,9 +26,7 @@ PLEASE DO NOT REMOVE THIS COPYRIGHT BLOCK.
 
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Date;
 import java.util.HashMap;
-import java.util.TimeZone;
 
 public class PrayTimeCalculator {
 
@@ -246,12 +244,6 @@ public class PrayTimeCalculator {
         return radiansToDegrees(val);
     }
 
-    // degree arctan
-    private double darctan(double x) {
-        double val = Math.atan(x);
-        return radiansToDegrees(val);
-    }
-
     // degree arctan2
     private double darctan2(double y, double x) {
         double val = Math.atan2(y, x);
@@ -262,29 +254,6 @@ public class PrayTimeCalculator {
     private double darccot(double x) {
         double val = Math.atan2(1.0, x);
         return radiansToDegrees(val);
-    }
-
-    // ---------------------- Time-Zone Functions -----------------------
-    // compute local time-zone for a specific date
-    private double getTimeZone1() {
-        TimeZone timez = TimeZone.getDefault();
-        double hoursDiff = (timez.getRawOffset() / 1000.0) / 3600;
-        return hoursDiff;
-    }
-
-    // compute base time-zone of the system
-    private double getBaseTimeZone() {
-        TimeZone timez = TimeZone.getDefault();
-        double hoursDiff = (timez.getRawOffset() / 1000.0) / 3600;
-        return hoursDiff;
-
-    }
-
-    // detect daylight saving in a given date
-    private double detectDaylightSaving() {
-        TimeZone timez = TimeZone.getDefault();
-        double hoursDiff = timez.getDSTSavings();
-        return hoursDiff;
     }
 
     // ---------------------- Julian Date Functions -----------------------
@@ -303,18 +272,6 @@ public class PrayTimeCalculator {
             + Math.floor(30.6001 * (month + 1)) + day + B - 1524.5;
 
         return JD;
-    }
-
-    // convert a calendar date to julian date (second method)
-    private double calcJD(int year, int month, int day) {
-        double J1970 = 2440588.0;
-        Date date = new Date(year, month - 1, day);
-
-        double ms = date.getTime(); // # of milliseconds since midnight Jan 1,
-        // 1970
-        double days = Math.floor(ms / (1000.0 * 60.0 * 60.0 * 24.0));
-        return J1970 + days - 0.5;
-
     }
 
     // ---------------------- Calculation Functions -----------------------
@@ -695,37 +652,6 @@ public class PrayTimeCalculator {
         return times;
     }
 
-    /**
-     * @param args
-     */
-    public static void main(String[] args) {
-        double latitude = -37.823689;
-        double longitude = 145.121597;
-        double timezone = 10;
-        // Test Prayer times here
-        PrayTimeCalculator prayers = new PrayTimeCalculator();
-
-        prayers.setTimeFormat(prayers.Time12);
-        prayers.setCalcMethod(prayers.Jafari);
-        prayers.setAsrJuristic(prayers.Shafii);
-        prayers.setAdjustHighLats(prayers.AngleBased);
-        int[] offsets = {0, 0, 0, 0, 0, 0, 0}; // {Fajr,Sunrise,Dhuhr,Asr,Sunset,Maghrib,Isha}
-        prayers.tune(offsets);
-
-        Date now = new Date();
-        Calendar cal = Calendar.getInstance();
-        cal.setTime(now);
-
-        ArrayList<String> prayerTimes = prayers.getPrayerTimes(cal,
-            latitude, longitude, timezone);
-        ArrayList<String> prayerNames = prayers.getTimeNames();
-
-        for (int i = 0; i < prayerTimes.size(); i++) {
-            System.out.println(prayerNames.get(i) + " - " + prayerTimes.get(i));
-        }
-
-    }
-
     public int getCalcMethod() {
         return calcMethod;
     }
@@ -862,16 +788,8 @@ public class PrayTimeCalculator {
         Tehran = tehran;
     }
 
-    private int getShafii() {
-        return Shafii;
-    }
-
     private void setShafii(int shafii) {
         Shafii = shafii;
-    }
-
-    private int getHanafi() {
-        return Hanafi;
     }
 
     private void setHanafi(int hanafi) {
@@ -886,32 +804,16 @@ public class PrayTimeCalculator {
         None = none;
     }
 
-    private int getMidNight() {
-        return MidNight;
-    }
-
     private void setMidNight(int midNight) {
         MidNight = midNight;
-    }
-
-    private int getOneSeventh() {
-        return OneSeventh;
     }
 
     private void setOneSeventh(int oneSeventh) {
         OneSeventh = oneSeventh;
     }
 
-    private int getAngleBased() {
-        return AngleBased;
-    }
-
     private void setAngleBased(int angleBased) {
         AngleBased = angleBased;
-    }
-
-    private int getTime24() {
-        return Time24;
     }
 
     private void setTime24(int time24) {
